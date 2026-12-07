@@ -30,10 +30,6 @@ pipeline {
 
                         pip install poetry==$POETRY_VERSION
 
-                        export PATH="$HOME/.local/bin:$PATH"
-
-                        poetry --version
-
                         poetry install --no-interaction --no-root
                     '''
                 }
