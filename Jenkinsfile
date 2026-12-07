@@ -28,7 +28,7 @@ pipeline {
                     sh '''
                         python --version
 
-                        python -m pip install --user poetry==$POETRY_VERSION
+                        pip install poetry==$POETRY_VERSION
 
                         export PATH="$HOME/.local/bin:$PATH"
 
