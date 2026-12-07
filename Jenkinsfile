@@ -34,7 +34,7 @@ pipeline {
             steps {
                 container('python') {
 
-                    // Install Poetry and dependencies
+                    // Install Poetry and project dependencies
                     sh '''
                         python --version
 
@@ -45,10 +45,21 @@ pipeline {
 
                         poetry --version
 
+                        poetry config virtualenvs.in-project true
+
+                        # Fix PyYAML and Cython compatibility
+                        CONSTRAINT_FILE=$(mktemp)
+                        trap 'rm -f "$CONSTRAINT_FILE"' EXIT
+
+                        echo 'Cython<3.0' > "$CONSTRAINT_FILE"
+
+                        export PIP_CONSTRAINT="$CONSTRAINT_FILE"
+                        export PIP_BUILD_CONSTRAINT="$CONSTRAINT_FILE"
+
                         poetry install --no-interaction --no-root
                     '''
 
-                    // Execute unit tests
+                    // Execute Python unit tests
                     sh '''
                         export PATH="$HOME/.local/bin:$PATH"
 
@@ -95,7 +106,7 @@ pipeline {
                                 -Dsonar.projectName=${APP_NAME} \
                                 -Dsonar.sources=src \
                                 -Dsonar.tests=tests \
-                                -Dsonar.python.version=3.10 \
+                                -Dsonar.python.version=3.10,3.11 \
                                 -Dsonar.python.coverage.reportPaths=coverage.xml \
                                 -Dsonar.exclusions=**/.venv/**,**/dist/**
                         """
