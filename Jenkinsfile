@@ -41,8 +41,39 @@ pipeline {
                     sh '''
                         export PATH="$HOME/.local/bin:$PATH"
 
-                        poetry run pytest tests --cov=src
+                        poetry run pytest tests \
+                            --cov=src \
+                            --cov-report=xml:coverage.xml
                     '''
+                }
+            }
+        }
+
+        stage('SonarQube Scan') {
+            steps {
+                script {
+                    def scannerHome = tool 'sonar-scanner'
+
+                    withSonarQubeEnv('sonar-server') {
+                        sh """
+                            ${scannerHome}/bin/sonar-scanner \
+                                -Dsonar.projectKey=python-fastapi \
+                                -Dsonar.projectName=python-fastapi \
+                                -Dsonar.sources=src \
+                                -Dsonar.tests=tests \
+                                -Dsonar.python.version=3.10 \
+                                -Dsonar.python.coverage.reportPaths=coverage.xml \
+                                -Dsonar.exclusions=**/.venv/**
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
                 }
             }
         }
