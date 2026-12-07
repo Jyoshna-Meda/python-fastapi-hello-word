@@ -57,7 +57,7 @@ pipeline {
         stage('SonarQube Scan') {
             steps {
                 script {
-                    def scannerHome = tool 'sonar-scanner'
+                    def scannerHome = tool 'SonarScanner'
 
                     withSonarQubeEnv('sonar-server') {
                         sh """
