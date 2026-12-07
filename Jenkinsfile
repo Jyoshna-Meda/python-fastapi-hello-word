@@ -7,7 +7,13 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 container('python') {
-                    sh 'poetry install --no-interaction --no-root'
+                    sh '''
+                        python -m pip install --user poetry==1.1.13
+
+                        export PATH="$HOME/.local/bin:$PATH"
+
+                        poetry install --no-interaction --no-root
+                    '''
                 }
             }
         }
@@ -15,11 +21,12 @@ pipeline {
         stage('Build') {
             steps {
                 container('python') {
-                    sh 'poetry build'
-                }
+                    sh '''
+                        export PATH="$HOME/.local/bin:$PATH"
 
-                archiveArtifacts artifacts: 'dist/*',
-                                 fingerprint: true
+                        poetry build
+                    '''
+                }
             }
         }
     }
