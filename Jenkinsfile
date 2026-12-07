@@ -40,8 +40,6 @@ pipeline {
             steps {
                 container('python') {
                     sh '''
-                        export PATH="$HOME/.local/bin:$PATH"
-
                         poetry run pytest tests \
                             --cov=src \
                             --cov-report=xml:coverage.xml
