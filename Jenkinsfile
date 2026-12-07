@@ -34,7 +34,7 @@ pipeline {
             steps {
                 container('python') {
 
-                    // Install Poetry and project dependencies
+                    // Install Poetry and dependencies
                     sh '''
                         python --version
 
@@ -47,7 +47,7 @@ pipeline {
 
                         poetry config virtualenvs.in-project true
 
-                        # Fix PyYAML and Cython compatibility
+                        # Fix PyYAML-Cython compatibility
                         CONSTRAINT_FILE=$(mktemp)
                         trap 'rm -f "$CONSTRAINT_FILE"' EXIT
 
@@ -57,6 +57,15 @@ pipeline {
                         export PIP_BUILD_CONSTRAINT="$CONSTRAINT_FILE"
 
                         poetry install --no-interaction --no-root
+
+                        # Fix Pydantic-Python 3.11 compatibility
+                        poetry run python -m pip install \
+                            "pydantic>=1.10.13,<2"
+
+                        # Verify dependency compatibility
+                        poetry run python -m pip check
+
+                        poetry run python -c "import fastapi; import pydantic; print('FastAPI:', fastapi.__version__); print('Pydantic:', pydantic.__version__)"
                     '''
 
                     // Execute Python unit tests
@@ -74,6 +83,8 @@ pipeline {
                     // Generate Python packages
                     sh '''
                         export PATH="$HOME/.local/bin:$PATH"
+
+                        rm -rf dist/
 
                         poetry build
 
@@ -131,6 +142,8 @@ pipeline {
                     ]) {
                         sh '''
                             python -m pip install --user twine
+
+                            python -m twine check dist/*
 
                             python -m twine upload \
                                 --non-interactive \
