@@ -1,5 +1,5 @@
 // ============================================================================
-// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v1)
+// Auto-Generated Jenkinsfile by Self-Service CI/CD PaaS (Config v2)
 // Command Templates: inline-commands.json (Direct Inline CLI Execution)
 // Pipeline: python-pipeline (python_pipeline) | Mode: SingleBranch | Branch: main
 // ============================================================================
@@ -59,7 +59,7 @@ poetry install --no-interaction --no-root
 
   post {
     always {
-      echo "Completed python-pipeline on branch main (Config v1)"
+      echo "Completed python-pipeline on branch main (Config v2)"
     }
   }
 }
